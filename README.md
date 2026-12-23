@@ -2,6 +2,11 @@
 
 Native Android (**Kotlin + Jetpack Compose**) app that turns your phone into a wireless **Bluetooth HID Keyboard, Trackpad, and Media Remote** for **Windows** and **macOS** — with **zero PC software or scripts required**.
 
+## Download
+
+- **APK:** [releases/AirDeck-v1.0.0.apk](releases/AirDeck-v1.0.0.apk) (2.0 MB, Android 9+ / API 28+, signed with debug keystore for sideload testing)
+- **SHA-256:** `fa1b56db4eb7271553e9d6318f28dd95a59316f477eddba37498a8fdd7ff0d77`
+
 ## Features
 
 - **Zero PC Setup (Bluetooth HID):** Registers as a standards-compliant composite HID device (Keyboard + 3-Button Mouse with horizontal AC Pan + Consumer Control media keys) accepted natively by Windows and macOS.
