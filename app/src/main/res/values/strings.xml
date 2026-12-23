@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AirDeck</string>
+    <string name="hid_notification_channel_name">Bluetooth Remote Connection</string>
+    <string name="hid_notification_channel_desc">Keeps your phone connected to your PC as a Bluetooth keyboard and mouse.</string>
+    <string name="hid_action_disconnect">Disconnect</string>
+</resources>
