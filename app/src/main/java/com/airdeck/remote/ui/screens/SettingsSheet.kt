@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -38,6 +40,7 @@ fun SettingsSheet(
     settings: AppSettings,
     onSelectOs: (TargetOs) -> Unit,
     onUpdateSettings: ((AppSettings) -> AppSettings) -> Unit,
+    onOpenAbout: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
     ModalBottomSheet(
@@ -48,16 +51,17 @@ fun SettingsSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text("Settings", style = MaterialTheme.typography.titleLarge)
 
-            // Target OS selector
+            // Target device selector
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "TARGET PC OS",
+                    text = "TARGET DEVICE",
                     color = AirDeckColors.TextMuted,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -65,7 +69,7 @@ fun SettingsSheet(
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     TargetOs.entries.forEach { os ->
                         val selected = settings.targetOs == os
@@ -86,7 +90,11 @@ fun SettingsSheet(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = os.displayName,
+                                text = when (os) {
+                                    TargetOs.WINDOWS -> "Windows"
+                                    TargetOs.MACOS -> "macOS"
+                                    TargetOs.ANDROID_TV -> "TV"
+                                },
                                 color = if (selected) AirDeckColors.Primary else AirDeckColors.TextPrimary,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -96,13 +104,21 @@ fun SettingsSheet(
                 }
             }
 
-            // Sensitivity slider
+            // Sensitivity sliders
             SliderRow(
                 label = "Cursor Sensitivity",
                 valueText = "${((settings.pointerSensitivity * 10).roundToInt() / 10f)}x",
                 value = settings.pointerSensitivity,
                 range = 0.5f..3.5f,
                 onChange = { v -> onUpdateSettings { it.copy(pointerSensitivity = v) } }
+            )
+
+            SliderRow(
+                label = "Air Mouse (Gyro) Speed",
+                valueText = "${((settings.airMouseSensitivity * 10).roundToInt() / 10f)}x",
+                value = settings.airMouseSensitivity,
+                range = 0.5f..3.5f,
+                onChange = { v -> onUpdateSettings { it.copy(airMouseSensitivity = v) } }
             )
 
             SliderRow(
@@ -113,6 +129,12 @@ fun SettingsSheet(
                 onChange = { v -> onUpdateSettings { it.copy(scrollSpeed = v) } }
             )
 
+            ToggleRow(
+                title = "Invert Air Mouse Y",
+                subtitle = "Flip up/down tilt direction for gyro air pointer",
+                checked = settings.airMouseInvertY,
+                onCheckedChange = { c -> onUpdateSettings { it.copy(airMouseInvertY = c) } }
+            )
             ToggleRow(
                 title = "Natural Scrolling",
                 subtitle = "Content moves in the same direction as your fingers",
@@ -139,10 +161,46 @@ fun SettingsSheet(
             )
             ToggleRow(
                 title = "Keep Screen Awake",
-                subtitle = "Prevent sleep while connected to a PC",
+                subtitle = "Prevent sleep while connected to a PC or TV",
                 checked = settings.keepScreenAwake,
                 onCheckedChange = { c -> onUpdateSettings { it.copy(keepScreenAwake = c) } }
             )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(AirDeckColors.SurfaceElevated)
+                    .border(1.dp, AirDeckColors.Border, RoundedCornerShape(14.dp))
+                    .clickable { onOpenAbout() }
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            text = "About AirDeck",
+                            color = AirDeckColors.TextPrimary,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "Created by KarthikCool • GitHub",
+                            color = AirDeckColors.TextMuted,
+                            fontSize = 12.sp
+                        )
+                    }
+                    Text(
+                        text = "›",
+                        color = AirDeckColors.Primary,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(4.dp))
         }

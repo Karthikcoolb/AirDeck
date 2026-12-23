@@ -274,6 +274,13 @@ fun ConnectScreen(
                     "3. Click Connect next to your phone and confirm the pairing code on both screens.",
                     "4. Return to Trackpad — your phone now works as a native Bluetooth trackpad & keyboard."
                 )
+
+                TargetOs.ANDROID_TV -> listOf(
+                    "1. Tap “Make Discoverable” above.",
+                    "2. On Android TV / Google TV, open Settings → Remotes & Accessories → Pair accessory.",
+                    "3. Select your phone and confirm the pairing prompt on the TV.",
+                    "4. Open the Air / TV tab to steer with the gyro air mouse, D-Pad, Back, Home & Volume."
+                )
             }
             steps.forEach { step ->
                 Text(text = step, style = MaterialTheme.typography.bodyMedium, lineHeight = 19.sp)

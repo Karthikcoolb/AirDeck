@@ -22,6 +22,13 @@ enum class TargetOs(
         altLabel = "⌥ Opt",
         superLabel = "⌘ Cmd",
         defaultNaturalScroll = true
+    ),
+    ANDROID_TV(
+        displayName = "Android TV",
+        ctrlLabel = "Ctrl",
+        altLabel = "Alt",
+        superLabel = "Home",
+        defaultNaturalScroll = false
     )
 }
 
@@ -35,6 +42,8 @@ data class AppSettings(
     val targetOs: TargetOs = TargetOs.WINDOWS,
     val pointerSensitivity: Float = 1.6f,
     val scrollSpeed: Float = 1.2f,
+    val airMouseSensitivity: Float = 1.6f,
+    val airMouseInvertY: Boolean = false,
     val naturalScroll: Boolean = false,
     val tapToClick: Boolean = true,
     val twoFingerRightClick: Boolean = true,
@@ -119,6 +128,18 @@ object ShortcutPresets {
                 HidKeyCodes.MOD_LGUI or HidKeyCodes.MOD_LALT,
                 HidKeyCodes.KEY_ESC
             )
+        )
+
+        TargetOs.ANDROID_TV -> listOf(
+            ShortcutPreset("select", "OK", "Enter", HidKeyCodes.MOD_NONE, HidKeyCodes.KEY_ENTER),
+            ShortcutPreset("back", "Back", "Esc", HidKeyCodes.MOD_NONE, HidKeyCodes.KEY_ESC),
+            ShortcutPreset("space", "Play/Pause", "Space", HidKeyCodes.MOD_NONE, HidKeyCodes.KEY_SPACE),
+            ShortcutPreset("left", "Left", "←", HidKeyCodes.MOD_NONE, HidKeyCodes.KEY_LEFT),
+            ShortcutPreset("up", "Up", "↑", HidKeyCodes.MOD_NONE, HidKeyCodes.KEY_UP),
+            ShortcutPreset("right", "Right", "→", HidKeyCodes.MOD_NONE, HidKeyCodes.KEY_RIGHT),
+            ShortcutPreset("down", "Down", "↓", HidKeyCodes.MOD_NONE, HidKeyCodes.KEY_DOWN),
+            ShortcutPreset("del", "Delete", "Bksp", HidKeyCodes.MOD_NONE, HidKeyCodes.KEY_BACKSPACE),
+            ShortcutPreset("tab", "Next Item", "Tab", HidKeyCodes.MOD_NONE, HidKeyCodes.KEY_TAB)
         )
     }
 }

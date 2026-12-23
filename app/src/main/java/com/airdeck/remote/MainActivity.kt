@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Mouse
 import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -60,6 +61,8 @@ import com.airdeck.remote.transport.BluetoothHidTransport
 import com.airdeck.remote.transport.ConnectionState
 import com.airdeck.remote.ui.AirDeckViewModel
 import com.airdeck.remote.ui.RemoteTab
+import com.airdeck.remote.ui.screens.AboutSheet
+import com.airdeck.remote.ui.screens.AirMouseScreen
 import com.airdeck.remote.ui.screens.ConnectScreen
 import com.airdeck.remote.ui.screens.KeyboardScreen
 import com.airdeck.remote.ui.screens.MediaScreen
@@ -85,8 +88,11 @@ class MainActivity : ComponentActivity() {
                 val ledState by viewModel.ledState.collectAsState()
                 val selectedTab by viewModel.selectedTab.collectAsState()
                 val showSettings by viewModel.showSettings.collectAsState()
+                val showAbout by viewModel.showAbout.collectAsState()
                 val isDragLocked by viewModel.isDragLocked.collectAsState()
                 val modifiers by viewModel.modifiers.collectAsState()
+                val isAirMouseActive by viewModel.isAirMouseActive.collectAsState()
+                val isCalibrating by viewModel.isCalibrating.collectAsState()
 
                 val permissionLauncher = rememberLauncherForActivityResult(
                     contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -165,11 +171,8 @@ class MainActivity : ComponentActivity() {
                             targetOs = settings.targetOs,
                             onStatusClick = { viewModel.selectTab(RemoteTab.CONNECT) },
                             onToggleOs = {
-                                val next = if (settings.targetOs == TargetOs.WINDOWS) {
-                                    TargetOs.MACOS
-                                } else {
-                                    TargetOs.WINDOWS
-                                }
+                                val entries = TargetOs.entries
+                                val next = entries[(settings.targetOs.ordinal + 1) % entries.size]
                                 viewModel.selectTargetOs(next)
                             },
                             onOpenSettings = { viewModel.setSettingsVisible(true) }
@@ -201,6 +204,22 @@ class MainActivity : ComponentActivity() {
                                 onToggleDragLock = viewModel::toggleDragLock,
                                 onOpenKeyboard = { viewModel.selectTab(RemoteTab.KEYBOARD) },
                                 onPressEsc = { viewModel.pressKey(HidKeyCodes.KEY_ESC) },
+                                onOpenConnect = { viewModel.selectTab(RemoteTab.CONNECT) }
+                            )
+
+                            RemoteTab.AIR -> AirMouseScreen(
+                                settings = settings,
+                                isConnected = connectionState.isConnected,
+                                gyroSupported = viewModel.gyroSupported,
+                                isAirMouseActive = isAirMouseActive,
+                                isCalibrating = isCalibrating,
+                                onSetAirMouseActive = viewModel::setAirMouseActive,
+                                onCalibrate = viewModel::calibrateAirMouse,
+                                onClickLeft = viewModel::clickLeft,
+                                onClickRight = viewModel::clickRight,
+                                onScroll = { v -> viewModel.scroll(v, 0) },
+                                onPressKey = viewModel::pressKey,
+                                onSendMediaKey = viewModel::sendMediaKey,
                                 onOpenConnect = { viewModel.selectTab(RemoteTab.CONNECT) }
                             )
 
@@ -246,16 +265,31 @@ class MainActivity : ComponentActivity() {
                         settings = settings,
                         onSelectOs = viewModel::selectTargetOs,
                         onUpdateSettings = viewModel::updateSettings,
+                        onOpenAbout = {
+                            viewModel.setSettingsVisible(false)
+                            viewModel.setAboutVisible(true)
+                        },
                         onDismiss = { viewModel.setSettingsVisible(false) }
+                    )
+                }
+
+                if (showAbout) {
+                    AboutSheet(
+                        onDismiss = { viewModel.setAboutVisible(false) }
                     )
                 }
             }
         }
     }
 
+    override fun onPause() {
+        super.onPause()
+        viewModel.onAppPaused()
+    }
+
     override fun onResume() {
         super.onResume()
-        viewModel.refreshTargets()
+        viewModel.onAppResumed()
     }
 }
 
@@ -327,7 +361,7 @@ private fun AirDeckTopBar(
             )
         }
 
-        // Quick Windows / macOS toggle pill
+        // Quick Windows / macOS / Android TV toggle pill
         Box(
             modifier = Modifier
                 .clip(CircleShape)
@@ -337,7 +371,11 @@ private fun AirDeckTopBar(
                 .padding(horizontal = 10.dp, vertical = 6.dp)
         ) {
             Text(
-                text = if (targetOs == TargetOs.WINDOWS) "Win" else "Mac",
+                text = when (targetOs) {
+                    TargetOs.WINDOWS -> "Win"
+                    TargetOs.MACOS -> "Mac"
+                    TargetOs.ANDROID_TV -> "TV"
+                },
                 color = AirDeckColors.Primary,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold
@@ -370,13 +408,14 @@ private fun AirDeckBottomNav(
             .border(1.dp, AirDeckColors.Border)
             .navigationBarsPadding()
             .height(64.dp)
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
         RemoteTab.entries.forEach { tab ->
             val icon: ImageVector = when (tab) {
                 RemoteTab.TRACKPAD -> Icons.Rounded.Mouse
+                RemoteTab.AIR -> Icons.Rounded.ScreenRotation
                 RemoteTab.KEYBOARD -> Icons.Rounded.Keyboard
                 RemoteTab.MEDIA -> Icons.Rounded.PlayCircle
                 RemoteTab.CONNECT -> Icons.Rounded.Bluetooth
@@ -401,7 +440,8 @@ private fun AirDeckBottomNav(
                 Text(
                     text = tab.label,
                     color = if (selected) AirDeckColors.Primary else AirDeckColors.TextMuted,
-                    fontSize = 11.sp,
+                    fontSize = 10.sp,
+                    maxLines = 1,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
                 )
             }

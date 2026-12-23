@@ -112,6 +112,11 @@ object HidKeyCodes {
     const val MEDIA_VOLUME_DOWN = 0x00EA
     const val MEDIA_BRIGHTNESS_UP = 0x006F
     const val MEDIA_BRIGHTNESS_DOWN = 0x0070
+    const val AC_SEARCH = 0x0221
+    const val AC_HOME = 0x0223
+    const val AC_BACK = 0x0224
+    const val CHANNEL_UP = 0x009C
+    const val CHANNEL_DOWN = 0x009D
 }
 
 data class HidKeyStroke(

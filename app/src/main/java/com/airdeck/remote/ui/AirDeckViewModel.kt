@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.airdeck.remote.AirDeckApp
+import com.airdeck.remote.hid.AirMouseController
 import com.airdeck.remote.hid.HidDescriptor
 import com.airdeck.remote.hid.HidKeyCodes
 import com.airdeck.remote.hid.HidKeyMap
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.stateIn
 
 enum class RemoteTab(val label: String) {
     TRACKPAD("Trackpad"),
+    AIR("Air / TV"),
     KEYBOARD("Keyboard"),
     MEDIA("Media"),
     CONNECT("Connect")
@@ -82,24 +84,89 @@ class AirDeckViewModel(application: Application) : AndroidViewModel(application)
     private val _showSettings = MutableStateFlow(false)
     val showSettings: StateFlow<Boolean> = _showSettings.asStateFlow()
 
+    private val _showAbout = MutableStateFlow(false)
+    val showAbout: StateFlow<Boolean> = _showAbout.asStateFlow()
+
     private val _isDragLocked = MutableStateFlow(false)
     val isDragLocked: StateFlow<Boolean> = _isDragLocked.asStateFlow()
 
     private val _modifiers = MutableStateFlow(ActiveModifiers())
     val modifiers: StateFlow<ActiveModifiers> = _modifiers.asStateFlow()
 
+    private val _isAirMouseActive = MutableStateFlow(false)
+    val isAirMouseActive: StateFlow<Boolean> = _isAirMouseActive.asStateFlow()
+
+    private val _isCalibrating = MutableStateFlow(false)
+    val isCalibrating: StateFlow<Boolean> = _isCalibrating.asStateFlow()
+
+    private val airMouseController = AirMouseController(
+        context = application,
+        onMove = { dx, dy -> activeTransport.value.sendMouseMove(dx, dy, 0, 0) },
+        onCalibrationDone = { _isCalibrating.value = false }
+    )
+
+    val gyroSupported: Boolean = airMouseController.isSupported
+
     private var pressedButtonsMask: Int = 0
 
     fun initializeTransport() {
         transportManager.startDefault()
+        syncAirMouseSettings(settings.value)
     }
 
     fun selectTab(tab: RemoteTab) {
+        val previous = _selectedTab.value
         _selectedTab.value = tab
+        if (tab == RemoteTab.AIR) {
+            syncAirMouseSettings(settings.value)
+            airMouseController.start()
+        } else if (previous == RemoteTab.AIR) {
+            setAirMouseActive(false)
+            airMouseController.stop()
+        }
+    }
+
+    fun setAirMouseActive(active: Boolean) {
+        if (!gyroSupported) return
+        if (active) {
+            syncAirMouseSettings(settings.value)
+            airMouseController.start()
+        }
+        airMouseController.isPointing = active
+        _isAirMouseActive.value = active
+    }
+
+    fun calibrateAirMouse() {
+        if (!gyroSupported) return
+        airMouseController.start()
+        _isCalibrating.value = true
+        airMouseController.startCalibration()
+    }
+
+    fun onAppPaused() {
+        setAirMouseActive(false)
+        airMouseController.stop()
+    }
+
+    fun onAppResumed() {
+        refreshTargets()
+        if (_selectedTab.value == RemoteTab.AIR) {
+            syncAirMouseSettings(settings.value)
+            airMouseController.start()
+        }
+    }
+
+    private fun syncAirMouseSettings(s: AppSettings) {
+        airMouseController.sensitivity = s.airMouseSensitivity
+        airMouseController.invertY = s.airMouseInvertY
     }
 
     fun setSettingsVisible(visible: Boolean) {
         _showSettings.value = visible
+    }
+
+    fun setAboutVisible(visible: Boolean) {
+        _showAbout.value = visible
     }
 
     fun selectTransport(kind: TransportKind) {
@@ -115,6 +182,7 @@ class AirDeckViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun disconnect() {
+        setAirMouseActive(false)
         _isDragLocked.value = false
         pressedButtonsMask = 0
         activeTransport.value.sendMouseButtons(0)
@@ -136,6 +204,7 @@ class AirDeckViewModel(application: Application) : AndroidViewModel(application)
 
     fun updateSettings(transform: (AppSettings) -> AppSettings) {
         settingsRepo.update(transform)
+        syncAirMouseSettings(settings.value)
     }
 
     // Trackpad actions
@@ -242,6 +311,7 @@ class AirDeckViewModel(application: Application) : AndroidViewModel(application)
 
     override fun onCleared() {
         super.onCleared()
+        airMouseController.stop()
         activeTransport.value.sendMouseButtons(0)
     }
 }

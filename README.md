@@ -4,19 +4,21 @@ Native Android (**Kotlin + Jetpack Compose**) app that turns your phone into a w
 
 ## Download
 
-- **APK:** [releases/AirDeck-v1.0.0.apk](releases/AirDeck-v1.0.0.apk) (2.0 MB, Android 9+ / API 28+, signed with debug keystore for sideload testing)
-- **SHA-256:** `fa1b56db4eb7271553e9d6318f28dd95a59316f477eddba37498a8fdd7ff0d77`
+- **APK:** [releases/AirDeck-v1.1.0.apk](releases/AirDeck-v1.1.0.apk) (Android 9+ / API 28+, signed with debug keystore for sideload testing)
+- **Previous release:** [releases/AirDeck-v1.0.0.apk](releases/AirDeck-v1.0.0.apk)
 
 ## Features
 
-- **Zero PC Setup (Bluetooth HID):** Registers as a standards-compliant composite HID device (Keyboard + 3-Button Mouse with horizontal AC Pan + Consumer Control media keys) accepted natively by Windows and macOS.
+- **Zero PC / TV Setup (Bluetooth HID):** Registers as a standards-compliant composite HID device (Keyboard + 3-Button Mouse with horizontal AC Pan + Consumer Control media & TV keys) accepted natively by **Windows**, **macOS**, and **Android TV**.
+- **Air Mouse & Android TV Remote (Gyroscope):** LG Magic Remote–style air pointer projecting `TYPE_GYROSCOPE` rotation onto the room's vertical gravity axis (works flat, tilted, or upright), with **Hold-to-Point** or **Toggle** modes, **Zero** drift calibration, invert-Y, scroll buttons, **D-Pad + OK**, **Back** (`AC_BACK`), **Home** (`AC_HOME`), **Search** (`AC_SEARCH`), and **Volume / Play**.
 - **Precision Trackpad:** Multi-touch cursor movement with velocity-aware smoothing & acceleration, **Fine** precision toggle, tap-to-click, double-tap drag, drag lock, two-finger vertical & horizontal scrolling, two-finger right-click, dedicated right-edge scroll strip, and physical **LMB / MMB / RMB** buttons.
 - **Smart Keyboard:**
   - **Live Type** powered by common-prefix IME diffing (`TextRelayDiff`) so Android autocorrect and swipe typing stay in sync with your PC.
   - **Paste & Send** batch typing mode for commands, snippets, or passwords.
-  - Latching / locking modifiers (`Ctrl`, `Alt/Opt`, `Win/Cmd`, `Shift`), navigation cluster, arrow D-pad, expandable `F1–F12` row, and OS-aware shortcut presets (`Windows` / `macOS`).
+  - Latching / locking modifiers (`Ctrl`, `Alt/Opt`, `Win/Cmd`, `Shift`), navigation cluster, arrow D-pad, expandable `F1–F12` row, and OS-aware shortcut presets (`Windows` / `macOS` / `Android TV`).
   - Live **Caps Lock / Num Lock** LED indicators from host HID output reports.
 - **Media & Presentation Remote:** Play/Pause, Next/Previous, Stop, Volume Down/Mute/Up, plus slideshow controls (`Prev`, `Next`, `F5`, `B`, `Esc`).
+- **About Page:** Creator credit (**KarthikCool** / `@Karthikcoolb`), app version, and direct GitHub links under **Settings → About AirDeck**.
 - **Pluggable Transport Architecture:** Built around [`InputTransport`](app/src/main/java/com/airdeck/remote/transport/InputTransport.kt) and `TransportManager`. [`WifiHotspotTransport`](app/src/main/java/com/airdeck/remote/transport/WifiHotspotTransport.kt) is wired in as a clean stub ready for a future WebSocket/UDP companion receiver without modifying any UI screen.
 
 ## First-Time Pairing (Zero Software)
