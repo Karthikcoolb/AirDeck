@@ -4,8 +4,8 @@ Native Android (**Kotlin + Jetpack Compose**) app that turns your phone into a w
 
 ## Download
 
-- **APK:** [releases/AirDeck-v1.1.0.apk](releases/AirDeck-v1.1.0.apk) (Android 9+ / API 28+, signed with debug keystore for sideload testing)
-- **Previous release:** [releases/AirDeck-v1.0.0.apk](releases/AirDeck-v1.0.0.apk)
+- **Direct APK Download (v1.1.0):** [Download AirDeck-v1.1.0.apk](https://github.com/Karthikcoolb/AirDeck/raw/main/releases/AirDeck-v1.1.0.apk) *(2.0 MB, Android 9+ / API 28+, signed with debug keystore for sideload testing)*
+- **Previous release:** [AirDeck-v1.0.0.apk](https://github.com/Karthikcoolb/AirDeck/raw/main/releases/AirDeck-v1.0.0.apk)
 
 ## Features
 
