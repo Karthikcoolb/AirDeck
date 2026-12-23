@@ -7,6 +7,12 @@ Native Android (**Kotlin + Jetpack Compose**) app that turns your phone into a w
 - **Direct APK Download (v1.1.0):** [Download AirDeck-v1.1.0.apk](https://github.com/Karthikcoolb/AirDeck/raw/main/releases/AirDeck-v1.1.0.apk) *(2.0 MB, Android 9+ / API 28+, signed with debug keystore for sideload testing)*
 - **Previous release:** [AirDeck-v1.0.0.apk](https://github.com/Karthikcoolb/AirDeck/raw/main/releases/AirDeck-v1.0.0.apk)
 
+## Screenshots
+
+| Trackpad | Air Mouse & TV | Keyboard |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/trackpad.png" width="230" alt="AirDeck Trackpad" /> | <img src="docs/screenshots/air_mouse.png" width="230" alt="AirDeck Air Mouse and TV Remote" /> | <img src="docs/screenshots/keyboard.png" width="230" alt="AirDeck Keyboard and Shortcuts" /> |
+
 ## Features
 
 - **Zero PC / TV Setup (Bluetooth HID):** Registers as a standards-compliant composite HID device (Keyboard + 3-Button Mouse with horizontal AC Pan + Consumer Control media & TV keys) accepted natively by **Windows**, **macOS**, and **Android TV**.
