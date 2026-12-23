@@ -1,9 +1,15 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Karthikcoolb/AirDeck/main/docs/icon.png" width="112" alt="AirDeck Icon" />
+</p>
+
 # AirDeck
 
 Native Android (**Kotlin + Jetpack Compose**) app that turns your phone into a wireless **Bluetooth HID Keyboard, Trackpad, and Media Remote** for **Windows** and **macOS** — with **zero PC software or scripts required**.
 
-## Download
+## App Icon & Download
 
+- **Icon URL (512×512 PNG):** `https://raw.githubusercontent.com/Karthikcoolb/AirDeck/main/docs/icon.png`
+- **Icon URL (Vector SVG):** `https://raw.githubusercontent.com/Karthikcoolb/AirDeck/main/docs/icon.svg`
 - **Direct APK Download (v1.1.0):** [Download AirDeck-v1.1.0.apk](https://github.com/Karthikcoolb/AirDeck/raw/main/releases/AirDeck-v1.1.0.apk) *(2.0 MB, Android 9+ / API 28+, signed with debug keystore for sideload testing)*
 - **Previous release:** [AirDeck-v1.0.0.apk](https://github.com/Karthikcoolb/AirDeck/raw/main/releases/AirDeck-v1.0.0.apk)
 
