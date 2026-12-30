@@ -115,6 +115,7 @@ class ConnectScreen extends StatelessWidget {
               palette: p,
               onRequestPermissions: controller.requestPermissions,
               onOpenSettings: controller.openBluetoothSettings,
+              onRetry: controller.refreshAndRetry,
               onDisconnect: controller.disconnect,
             ),
             const SizedBox(height: 12),
@@ -346,6 +347,7 @@ class _StatusCard extends StatelessWidget {
     required this.palette,
     required this.onRequestPermissions,
     required this.onOpenSettings,
+    required this.onRetry,
     required this.onDisconnect,
   });
 
@@ -353,6 +355,7 @@ class _StatusCard extends StatelessWidget {
   final AirDeckPalette palette;
   final VoidCallback onRequestPermissions;
   final VoidCallback onOpenSettings;
+  final VoidCallback onRetry;
   final VoidCallback onDisconnect;
 
   @override
@@ -424,13 +427,30 @@ class _StatusCard extends StatelessWidget {
             ),
           ] else if (status.type == 'unavailable' || status.type == 'error') ...[
             const SizedBox(height: 10),
-            OutlinedButton(
-              onPressed: onOpenSettings,
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(color: palette.border),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              child: Text('Open Bluetooth Settings', style: TextStyle(color: palette.textPrimary)),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (status.type == 'error')
+                  FilledButton.icon(
+                    onPressed: onRetry,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: palette.primary,
+                      foregroundColor: palette.onPrimary,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    icon: const Icon(Icons.refresh_rounded, size: 16),
+                    label: const Text('Retry'),
+                  ),
+                OutlinedButton(
+                  onPressed: onOpenSettings,
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: palette.border),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: Text('Open Bluetooth Settings', style: TextStyle(color: palette.textPrimary)),
+                ),
+              ],
             ),
           ],
         ],

@@ -201,6 +201,7 @@ class AirDeckController extends ChangeNotifier {
 
   void selectTransport(TransportKind kind) => _bridge.selectTransport(kind);
   void refreshTargets() => _bridge.refreshTargets();
+  void refreshAndRetry() => _bridge.initialize();
   void connect(TargetDevice target) => _bridge.connect(target);
 
   void disconnect() {

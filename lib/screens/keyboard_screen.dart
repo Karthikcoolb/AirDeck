@@ -302,6 +302,7 @@ class _KeyboardScreenState extends State<KeyboardScreen> {
           Row(
             children: [
               Expanded(
+                flex: 10,
                 child: _KeyCap(
                   label: 'Esc',
                   onTap: () {
@@ -312,6 +313,7 @@ class _KeyboardScreenState extends State<KeyboardScreen> {
               ),
               const SizedBox(width: 8),
               Expanded(
+                flex: 10,
                 child: _KeyCap(
                   label: 'Tab',
                   onTap: () {
@@ -322,6 +324,7 @@ class _KeyboardScreenState extends State<KeyboardScreen> {
               ),
               const SizedBox(width: 8),
               Expanded(
+                flex: 10,
                 child: _KeyCap(
                   label: 'Del',
                   onTap: () {
@@ -332,6 +335,7 @@ class _KeyboardScreenState extends State<KeyboardScreen> {
               ),
               const SizedBox(width: 8),
               Expanded(
+                flex: 10,
                 child: _IconKeyCap(
                   icon: Icons.backspace_rounded,
                   label: 'Backspace',
@@ -343,7 +347,7 @@ class _KeyboardScreenState extends State<KeyboardScreen> {
               ),
               const SizedBox(width: 8),
               Expanded(
-                flex: 12,
+                flex: 14,
                 child: _IconKeyCap(
                   icon: Icons.keyboard_return_rounded,
                   label: 'Enter',
@@ -736,6 +740,9 @@ class _KeyCap extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           label,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: p.textPrimary,
             fontSize: 13,

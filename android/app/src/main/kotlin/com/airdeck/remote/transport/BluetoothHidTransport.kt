@@ -89,6 +89,12 @@ class BluetoothHidTransport(
     private var isAppRegistered: Boolean = false
 
     @Volatile
+    private var isInitializing: Boolean = false
+
+    @Volatile
+    private var registrationRetried: Boolean = false
+
+    @Volatile
     private var receiverRegistered: Boolean = false
 
     @Volatile
@@ -155,7 +161,9 @@ class BluetoothHidTransport(
         override fun onServiceConnected(profile: Int, proxy: BluetoothProfile?) {
             if (profile != BluetoothProfile.HID_DEVICE || proxy !is BluetoothHidDevice) return
             Log.i(TAG, "HID_DEVICE profile proxy connected")
+            isInitializing = false
             hidDevice = proxy
+            registrationRetried = false
             registerHidApp(proxy)
         }
 
@@ -163,6 +171,7 @@ class BluetoothHidTransport(
             if (profile != BluetoothProfile.HID_DEVICE) return
             Log.w(TAG, "HID_DEVICE profile proxy disconnected")
             cancelConnectionTimeout()
+            isInitializing = false
             hidDevice = null
             connectedHost = null
             activeButtonsMask = 0
@@ -177,14 +186,33 @@ class BluetoothHidTransport(
             Log.i(TAG, "onAppStatusChanged registered=$registered plugged=${pluggedDevice?.address}")
             isAppRegistered = registered
             if (!registered) {
+                val hid = hidDevice
+                if (hid != null && !registrationRetried && hasConnectPermission()) {
+                    registrationRetried = true
+                    Log.w(TAG, "HID registerApp failed; unregistering stale app and retrying once")
+                    callbackExecutor.schedule({
+                        try {
+                            hid.unregisterApp()
+                        } catch (_: Exception) {
+                        }
+                        try {
+                            hid.registerApp(sdpSettings, null, null, callbackExecutor, this)
+                        } catch (e: SecurityException) {
+                            _state.value = ConnectionState.PermissionRequired(missingPermissions())
+                        }
+                    }, 400, TimeUnit.MILLISECONDS)
+                    return
+                }
                 cancelConnectionTimeout()
                 connectedHost = null
                 activeButtonsMask = 0
                 _state.value = ConnectionState.Error(
-                    "Could not register Bluetooth HID profile on this phone"
+                    "Could not register Bluetooth HID profile on this phone. Turn Bluetooth off & on, then reopen AirDeck."
                 )
                 return
             }
+
+            registrationRetried = false
 
             // Verify pluggedDevice is ACTUALLY connected right now (OEMs sometimes pass a stale
             // previously-bonded device in onAppStatusChanged).
@@ -334,9 +362,12 @@ class BluetoothHidTransport(
             return
         }
 
+        if (isInitializing) return
+        isInitializing = true
         _state.value = ConnectionState.Initializing
         val ok = adapter.getProfileProxy(context, profileListener, BluetoothProfile.HID_DEVICE)
         if (!ok) {
+            isInitializing = false
             _state.value = ConnectionState.Unavailable(
                 "Bluetooth HID Device profile is unavailable on this phone"
             )

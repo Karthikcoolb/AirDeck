@@ -140,7 +140,12 @@ class MainActivity : FlutterActivity() {
             }
 
             "initialize" -> {
-                app.transportManager.startDefault()
+                val curState = transport.state.value
+                if (curState is ConnectionState.Idle || curState is ConnectionState.Error || curState is ConnectionState.PermissionRequired || curState is ConnectionState.Unavailable) {
+                    app.transportManager.startDefault()
+                } else {
+                    transport.refreshTargets()
+                }
                 result.success(null)
             }
 
