@@ -1,20 +1,26 @@
-# Gradle / Android build artifacts
-.gradle/
+# Flutter & Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
 build/
-app/build/
-captures/
-.externalNativeBuild/
-.cxx/
+
+# Android / Gradle build artifacts
+android/.gradle/
+android/build/
+android/app/build/
+android/captures/
+android/.cxx/
+android/local.properties
 *.apk
 !releases/*.apk
 *.aab
 *.ap_
 *.dex
 
-# Local machine configuration
-local.properties
-
-# Android Studio / IntelliJ
+# IDE & OS
 *.iml
 .idea/
 .DS_Store
