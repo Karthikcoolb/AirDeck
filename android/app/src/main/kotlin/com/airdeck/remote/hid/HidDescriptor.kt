@@ -14,10 +14,16 @@ object HidDescriptor {
     const val REPORT_ID_KEYBOARD: Int = 1
     const val REPORT_ID_MOUSE: Int = 2
     const val REPORT_ID_CONSUMER: Int = 3
+    const val REPORT_ID_SYSTEM: Int = 4
 
     const val KEYBOARD_REPORT_SIZE: Int = 8
     const val MOUSE_REPORT_SIZE: Int = 5
     const val CONSUMER_REPORT_SIZE: Int = 2
+    const val SYSTEM_REPORT_SIZE: Int = 1
+
+    const val SYSTEM_POWER_DOWN: Int = 0x01
+    const val SYSTEM_SLEEP: Int = 0x02
+    const val SYSTEM_WAKE_UP: Int = 0x04
 
     const val BUTTON_LEFT: Int = 0x01
     const val BUTTON_RIGHT: Int = 0x02
@@ -121,6 +127,25 @@ object HidDescriptor {
         0x75.toByte(), 0x10.toByte(), // Report Size (16)
         0x95.toByte(), 0x01.toByte(), // Report Count (1)
         0x81.toByte(), 0x00.toByte(), // Input (Data, Array)
+        0xC0.toByte(),                // End Collection
+
+        // ------------------------------------------------------------------
+        // Report ID 4: System Control (Power / Sleep / Wake)
+        // ------------------------------------------------------------------
+        0x05.toByte(), 0x01.toByte(), // Usage Page (Generic Desktop)
+        0x09.toByte(), 0x80.toByte(), // Usage (System Control)
+        0xA1.toByte(), 0x01.toByte(), // Collection (Application)
+        0x85.toByte(), REPORT_ID_SYSTEM.toByte(), // Report ID (4)
+        0x19.toByte(), 0x81.toByte(), // Usage Minimum (System Power Down)
+        0x29.toByte(), 0x83.toByte(), // Usage Maximum (System Wake Up)
+        0x15.toByte(), 0x00.toByte(), // Logical Minimum (0)
+        0x25.toByte(), 0x01.toByte(), // Logical Maximum (1)
+        0x75.toByte(), 0x01.toByte(), // Report Size (1)
+        0x95.toByte(), 0x03.toByte(), // Report Count (3)
+        0x81.toByte(), 0x02.toByte(), // Input (Data, Variable, Absolute)
+        0x95.toByte(), 0x01.toByte(), // Report Count (1)
+        0x75.toByte(), 0x05.toByte(), // Report Size (5)
+        0x81.toByte(), 0x03.toByte(), // Input (Constant)
         0xC0.toByte()                 // End Collection
     )
 }
@@ -128,6 +153,7 @@ object HidDescriptor {
 object HidReportBuilder {
     val EMPTY_KEYBOARD_REPORT: ByteArray = ByteArray(HidDescriptor.KEYBOARD_REPORT_SIZE)
     val EMPTY_CONSUMER_REPORT: ByteArray = ByteArray(HidDescriptor.CONSUMER_REPORT_SIZE)
+    val EMPTY_SYSTEM_REPORT: ByteArray = ByteArray(HidDescriptor.SYSTEM_REPORT_SIZE)
 
     fun keyboardReport(modifiers: Int, keyCode: Int): ByteArray = ByteArray(HidDescriptor.KEYBOARD_REPORT_SIZE).apply {
         this[0] = (modifiers and 0xFF).toByte()
@@ -180,4 +206,6 @@ object HidReportBuilder {
         this[0] = (usageId and 0xFF).toByte()
         this[1] = ((usageId shr 8) and 0xFF).toByte()
     }
+
+    fun systemReport(mask: Int): ByteArray = byteArrayOf((mask and 0x07).toByte())
 }

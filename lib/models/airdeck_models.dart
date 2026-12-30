@@ -172,6 +172,7 @@ class HidKeyCodes {
   static const int keyF4 = 0x3D;
   static const int keyF5 = 0x3E;
   static const int keyF1 = 0x3A;
+  static const int keyPrintScreen = 0x46;
 
   static const int keyHome = 0x4A;
   static const int keyPageUp = 0x4B;
@@ -193,6 +194,10 @@ class HidKeyCodes {
   static const int acSearch = 0x0221;
   static const int acHome = 0x0223;
   static const int acBack = 0x0224;
+
+  static const int systemPowerDown = 0x01;
+  static const int systemSleep = 0x02;
+  static const int systemWakeUp = 0x04;
 }
 
 class ShortcutPreset {
@@ -539,6 +544,39 @@ class AirDeckSettings {
   }
 }
 
+class HidDiagnostics {
+  const HidDiagnostics({
+    this.btSupported = true,
+    this.btEnabled = true,
+    this.permissionsGranted = false,
+    this.proxyConnected = false,
+    this.hidRegistered = false,
+    this.pairedCount = 0,
+    this.hostConnected = false,
+  });
+
+  final bool btSupported;
+  final bool btEnabled;
+  final bool permissionsGranted;
+  final bool proxyConnected;
+  final bool hidRegistered;
+  final int pairedCount;
+  final bool hostConnected;
+
+  factory HidDiagnostics.fromMap(Map<Object?, Object?>? map) {
+    if (map == null) return const HidDiagnostics();
+    return HidDiagnostics(
+      btSupported: (map['btSupported'] as bool?) ?? true,
+      btEnabled: (map['btEnabled'] as bool?) ?? true,
+      permissionsGranted: (map['permissionsGranted'] as bool?) ?? false,
+      proxyConnected: (map['proxyConnected'] as bool?) ?? false,
+      hidRegistered: (map['hidRegistered'] as bool?) ?? false,
+      pairedCount: (map['pairedCount'] as int?) ?? 0,
+      hostConnected: (map['hostConnected'] as bool?) ?? false,
+    );
+  }
+}
+
 class AirDeckSnapshot {
   const AirDeckSnapshot({
     this.transportKind = TransportKind.bluetoothHid,
@@ -546,6 +584,7 @@ class AirDeckSnapshot {
     this.targets = const [],
     this.leds = const HidLedState(),
     this.airMouse = const AirMouseStatus(),
+    this.diagnostics = const HidDiagnostics(),
     this.settings = const AirDeckSettings(),
     this.appVersion = '2.0.0',
   });
@@ -555,6 +594,7 @@ class AirDeckSnapshot {
   final List<TargetDevice> targets;
   final HidLedState leds;
   final AirMouseStatus airMouse;
+  final HidDiagnostics diagnostics;
   final AirDeckSettings settings;
   final String appVersion;
 
@@ -569,6 +609,7 @@ class AirDeckSnapshot {
           .toList(),
       leds: HidLedState.fromMap(map['leds'] as Map<Object?, Object?>?),
       airMouse: AirMouseStatus.fromMap(map['airMouse'] as Map<Object?, Object?>?),
+      diagnostics: HidDiagnostics.fromMap(map['diagnostics'] as Map<Object?, Object?>?),
       settings: AirDeckSettings.fromMap(map['settings'] as Map<Object?, Object?>?),
       appVersion: (map['appVersion'] as String?) ?? '2.0.0',
     );

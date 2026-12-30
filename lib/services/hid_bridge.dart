@@ -22,6 +22,7 @@ abstract class HidBridge {
   Future<void> clickMouseButton(int mask);
   Future<void> sendKeyPress(int modifiers, int keyCode);
   Future<void> sendMediaKey(int usageId);
+  Future<void> sendSystemKey(int mask);
   Future<void> sendLiveChar(String ch, {int modifiers = 0});
   Future<void> sendText(String text);
   Future<void> setAirMouseActive(bool active);
@@ -116,6 +117,10 @@ class MethodChannelHidBridge implements HidBridge {
   @override
   Future<void> sendMediaKey(int usageId) =>
       _method.invokeMethod<void>('sendMediaKey', {'usageId': usageId});
+
+  @override
+  Future<void> sendSystemKey(int mask) =>
+      _method.invokeMethod<void>('sendSystemKey', {'mask': mask});
 
   @override
   Future<void> sendLiveChar(String ch, {int modifiers = 0}) =>
@@ -232,6 +237,7 @@ class AirDeckController extends ChangeNotifier {
       targets: _snapshot.targets,
       leds: _snapshot.leds,
       airMouse: _snapshot.airMouse,
+      diagnostics: _snapshot.diagnostics,
       settings: next,
       appVersion: _snapshot.appVersion,
     );
@@ -343,6 +349,9 @@ class AirDeckController extends ChangeNotifier {
 
   void sendTextBatch(String text) => _bridge.sendText(text);
   void sendMediaKey(int usageId) => _bridge.sendMediaKey(usageId);
+  void sendSystemKey(int mask) => _bridge.sendSystemKey(mask);
+  void sendKeyPressShortcut(int modifiers, int keyCode) =>
+      _bridge.sendKeyPress(modifiers, keyCode);
 
   @override
   void dispose() {

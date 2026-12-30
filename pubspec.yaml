@@ -1,7 +1,7 @@
 name: airdeck
 description: "AirDeck — Wireless Bluetooth HID Keyboard, Trackpad, Gyro Air Mouse & TV Remote for Windows, macOS & Android TV."
 publish_to: 'none'
-version: 2.0.0+3
+version: 2.1.0+4
 
 environment:
   sdk: ^3.14.0

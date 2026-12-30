@@ -73,6 +73,7 @@ interface InputTransport {
     fun sendKeyDown(modifiers: Int, keyCode: Int)
     fun sendKeyUp()
     fun sendMediaKey(usageId: Int)
+    fun sendSystemKey(mask: Int)
     fun sendText(text: String)
 }
 

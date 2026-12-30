@@ -254,6 +254,12 @@ class MainActivity : FlutterActivity() {
                 result.success(null)
             }
 
+            "sendSystemKey" -> {
+                val mask = call.argument<Int>("mask") ?: 0
+                transport.sendSystemKey(mask)
+                result.success(null)
+            }
+
             "sendLiveChar" -> {
                 val charStr = call.argument<String>("char") ?: ""
                 val extraMods = call.argument<Int>("modifiers") ?: 0
@@ -489,6 +495,7 @@ class MainActivity : FlutterActivity() {
                 "active" to isAirMouseActive,
                 "calibrating" to isCalibrating
             ),
+            "diagnostics" to app.transportManager.bluetoothTransport.getDiagnostics(),
             "settings" to mapOf(
                 "targetOs" to settings.targetOs.name,
                 "themeMode" to settings.themeMode,

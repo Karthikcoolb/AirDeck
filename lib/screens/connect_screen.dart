@@ -237,6 +237,14 @@ class ConnectScreen extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 14),
+            _SetupDoctorCard(
+              diagnostics: snap.diagnostics,
+              palette: p,
+              onFixPermissions: controller.requestPermissions,
+              onOpenBtSettings: controller.openBluetoothSettings,
+              onReregisterHid: controller.refreshAndRetry,
+            ),
           ],
         ],
       ),
@@ -532,6 +540,151 @@ class _DeviceRow extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _SetupDoctorCard extends StatelessWidget {
+  const _SetupDoctorCard({
+    required this.diagnostics,
+    required this.palette,
+    required this.onFixPermissions,
+    required this.onOpenBtSettings,
+    required this.onReregisterHid,
+  });
+
+  final HidDiagnostics diagnostics;
+  final AirDeckPalette palette;
+  final VoidCallback onFixPermissions;
+  final VoidCallback onOpenBtSettings;
+  final VoidCallback onReregisterHid;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    final allReady = diagnostics.btSupported &&
+        diagnostics.btEnabled &&
+        diagnostics.permissionsGranted &&
+        diagnostics.proxyConnected &&
+        diagnostics.hidRegistered;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: p.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'SETUP DOCTOR',
+                style: TextStyle(
+                  color: p.textMuted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              Text(
+                allReady ? 'ALL CHECKS OK' : 'ACTION NEEDED',
+                style: TextStyle(
+                  color: allReady ? p.success : p.warning,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _DiagRow('Bluetooth Adapter', diagnostics.btEnabled ? 'On' : 'Off', diagnostics.btEnabled, p),
+          _DiagRow('Nearby Devices Permission', diagnostics.permissionsGranted ? 'Granted' : 'Missing', diagnostics.permissionsGranted, p),
+          _DiagRow('HID Device Proxy', diagnostics.proxyConnected ? 'Connected' : 'Pending', diagnostics.proxyConnected, p),
+          _DiagRow('HID Profile Registered', diagnostics.hidRegistered ? 'Active' : 'Not registered', diagnostics.hidRegistered, p),
+          _DiagRow('Host Link', diagnostics.hostConnected ? 'Connected' : 'Idle', diagnostics.hostConnected, p),
+          if (!diagnostics.permissionsGranted || !diagnostics.btEnabled || !diagnostics.hidRegistered) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (!diagnostics.permissionsGranted)
+                  FilledButton(
+                    onPressed: onFixPermissions,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: p.primary,
+                      foregroundColor: p.onPrimary,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    child: const Text('Grant Permissions'),
+                  )
+                else if (!diagnostics.btEnabled)
+                  OutlinedButton(
+                    onPressed: onOpenBtSettings,
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: p.border),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    child: Text('Enable Bluetooth', style: TextStyle(color: p.textPrimary)),
+                  )
+                else
+                  OutlinedButton(
+                    onPressed: onReregisterHid,
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: p.border),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    child: Text('Re-register HID', style: TextStyle(color: p.textPrimary)),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DiagRow extends StatelessWidget {
+  const _DiagRow(this.label, this.value, this.ok, this.palette);
+
+  final String label;
+  final String value;
+  final bool ok;
+  final AirDeckPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Icon(
+            ok ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+            size: 16,
+            color: ok ? palette.success : palette.textMuted,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(color: palette.textSecondary, fontSize: 13),
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              color: ok ? palette.textPrimary : palette.warning,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }

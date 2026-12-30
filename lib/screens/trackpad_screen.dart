@@ -23,8 +23,12 @@ class _TrackpadScreenState extends State<TrackpadScreen> {
   final PointerProcessor _processor = PointerProcessor();
   final Map<int, Offset> _pointers = {};
 
+  final TextEditingController _comboController = TextEditingController();
+
   bool _precisionMode = false;
+  bool _comboMode = false;
   bool _scrollStripActive = false;
+  String _comboSyncedText = '';
   int _maxPointers = 0;
   double _totalTravel = 0;
   DateTime? _downTime;
@@ -34,6 +38,12 @@ class _TrackpadScreenState extends State<TrackpadScreen> {
   bool _doubleTapDragActive = false;
   Offset? _lastCentroid;
   double _scrollStripAccum = 0;
+
+  @override
+  void dispose() {
+    _comboController.dispose();
+    super.dispose();
+  }
 
   void _haptic({bool strong = false}) {
     if (!widget.controller.snapshot.settings.hapticFeedback) return;
@@ -204,13 +214,13 @@ class _TrackpadScreenState extends State<TrackpadScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: _QuickChip(
-                  label: 'Type',
-                  icon: Icons.keyboard_rounded,
-                  active: false,
+                  label: 'Combo',
+                  icon: Icons.splitscreen_rounded,
+                  active: _comboMode,
                   palette: p,
                   onTap: () {
                     _haptic();
-                    widget.controller.selectTab(RemoteTab.keyboard);
+                    setState(() => _comboMode = !_comboMode);
                   },
                 ),
               ),
@@ -422,7 +432,213 @@ class _TrackpadScreenState extends State<TrackpadScreen> {
               ],
             ),
           ),
+          if (_comboMode) ...[
+            const SizedBox(height: 10),
+            _SplitComboPanel(
+              controller: widget.controller,
+              textController: _comboController,
+              palette: p,
+              onHaptic: () => _haptic(),
+              onLiveTextChanged: (next) {
+                final plan = TextRelayDiff.compute(_comboSyncedText, next);
+                for (var i = 0; i < plan.backspaces; i++) {
+                  widget.controller.pressKey(HidKeyCodes.keyBackspace);
+                }
+                for (var i = 0; i < plan.insert.length; i++) {
+                  final ch = plan.insert[i];
+                  if (ch == '\n') {
+                    widget.controller.pressKey(HidKeyCodes.keyEnter);
+                  } else {
+                    widget.controller.sendLiveChar(ch);
+                  }
+                }
+                if (next.endsWith('\n')) {
+                  _comboSyncedText = '';
+                  _comboController.clear();
+                } else {
+                  _comboSyncedText = next;
+                }
+              },
+              onSubmitted: () {
+                _haptic();
+                widget.controller.pressKey(HidKeyCodes.keyEnter);
+                _comboSyncedText = '';
+                _comboController.clear();
+              },
+            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+class _SplitComboPanel extends StatelessWidget {
+  const _SplitComboPanel({
+    required this.controller,
+    required this.textController,
+    required this.palette,
+    required this.onHaptic,
+    required this.onLiveTextChanged,
+    required this.onSubmitted,
+  });
+
+  final AirDeckController controller;
+  final TextEditingController textController;
+  final AirDeckPalette palette;
+  final VoidCallback onHaptic;
+  final ValueChanged<String> onLiveTextChanged;
+  final VoidCallback onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    final presets = ShortcutPresets.forOs(controller.snapshot.settings.targetOs).take(4).toList();
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: p.border),
+      ),
+      child: Column(
+        children: [
+          TextField(
+            controller: textController,
+            textInputAction: TextInputAction.send,
+            style: TextStyle(color: p.textPrimary, fontSize: 13),
+            cursorColor: p.primary,
+            decoration: InputDecoration(
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              hintText: 'Quick type to PC…',
+              hintStyle: TextStyle(color: p.textMuted, fontSize: 13),
+              filled: true,
+              fillColor: p.surfaceElevated,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: p.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: p.primary),
+              ),
+            ),
+            onChanged: onLiveTextChanged,
+            onSubmitted: (_) => onSubmitted(),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              _ComboKey('Tab', p, () {
+                onHaptic();
+                controller.pressKey(HidKeyCodes.keyTab);
+              }),
+              const SizedBox(width: 6),
+              _ComboKey('←', p, () {
+                onHaptic();
+                controller.pressKey(HidKeyCodes.keyLeft);
+              }),
+              const SizedBox(width: 6),
+              _ComboKey('↑', p, () {
+                onHaptic();
+                controller.pressKey(HidKeyCodes.keyUp);
+              }),
+              const SizedBox(width: 6),
+              _ComboKey('↓', p, () {
+                onHaptic();
+                controller.pressKey(HidKeyCodes.keyDown);
+              }),
+              const SizedBox(width: 6),
+              _ComboKey('→', p, () {
+                onHaptic();
+                controller.pressKey(HidKeyCodes.keyRight);
+              }),
+              const SizedBox(width: 6),
+              _ComboKey('⌫', p, () {
+                onHaptic();
+                controller.pressKey(HidKeyCodes.keyBackspace);
+              }),
+              const SizedBox(width: 6),
+              _ComboKey('↵', p, () {
+                onHaptic();
+                controller.pressKey(HidKeyCodes.keyEnter);
+              }, accent: true),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (var i = 0; i < presets.length; i++) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      onHaptic();
+                      controller.pressShortcut(presets[i]);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      decoration: BoxDecoration(
+                        color: p.surfaceElevated,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: p.border),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        presets[i].label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: p.textPrimary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ComboKey extends StatelessWidget {
+  const _ComboKey(this.label, this.palette, this.onTap, {this.accent = false});
+
+  final String label;
+  final AirDeckPalette palette;
+  final VoidCallback onTap;
+  final bool accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 34,
+          decoration: BoxDecoration(
+            color: accent ? palette.primaryContainer : palette.surfaceElevated,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: accent ? palette.primary : palette.border),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(
+              color: accent ? palette.primary : palette.textPrimary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
       ),
     );
   }

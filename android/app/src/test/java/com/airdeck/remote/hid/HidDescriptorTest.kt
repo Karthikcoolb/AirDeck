@@ -63,6 +63,7 @@ class HidDescriptorTest {
         assertEquals(8, outputBitsById[HidDescriptor.REPORT_ID_KEYBOARD])
         assertEquals(HidDescriptor.MOUSE_REPORT_SIZE * 8, inputBitsById[HidDescriptor.REPORT_ID_MOUSE])
         assertEquals(HidDescriptor.CONSUMER_REPORT_SIZE * 8, inputBitsById[HidDescriptor.REPORT_ID_CONSUMER])
+        assertEquals(HidDescriptor.SYSTEM_REPORT_SIZE * 8, inputBitsById[HidDescriptor.REPORT_ID_SYSTEM])
     }
 
     @Test

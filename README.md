@@ -10,8 +10,8 @@ Wireless **Bluetooth HID Keyboard, Trackpad, Gyroscope Air Mouse & Android TV Re
 
 - **Icon URL (512×512 PNG):** `https://raw.githubusercontent.com/Karthikcoolb/AirDeck/main/docs/icon.png`
 - **Icon URL (Vector SVG):** `https://raw.githubusercontent.com/Karthikcoolb/AirDeck/main/docs/icon.svg`
-- **Direct APK Download (v2.0.0 — Flutter):** [Download AirDeck-v2.0.0.apk](https://github.com/Karthikcoolb/AirDeck/raw/main/releases/AirDeck-v2.0.0.apk) *(Android 9+ / API 28+, signed with debug keystore for sideloading)*
-- **Previous Releases:** [v1.1.0](https://github.com/Karthikcoolb/AirDeck/raw/main/releases/AirDeck-v1.1.0.apk) • [v1.0.0](https://github.com/Karthikcoolb/AirDeck/raw/main/releases/AirDeck-v1.0.0.apk)
+- **Direct APK Download (v2.1.0 — Flutter):** [Download AirDeck-v2.1.0.apk](https://github.com/Karthikcoolb/AirDeck/raw/main/releases/AirDeck-v2.1.0.apk) *(Android 9+ / API 28+, signed with debug keystore for sideloading)*
+- **Previous Releases:** [v2.0.0](https://github.com/Karthikcoolb/AirDeck/raw/main/releases/AirDeck-v2.0.0.apk) • [v1.1.0](https://github.com/Karthikcoolb/AirDeck/raw/main/releases/AirDeck-v1.1.0.apk) • [v1.0.0](https://github.com/Karthikcoolb/AirDeck/raw/main/releases/AirDeck-v1.0.0.apk)
 
 ## Screenshots
 

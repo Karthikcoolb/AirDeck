@@ -287,6 +287,7 @@ class BluetoothHidTransport(
                 HidDescriptor.REPORT_ID_KEYBOARD -> HidReportBuilder.EMPTY_KEYBOARD_REPORT
                 HidDescriptor.REPORT_ID_MOUSE -> HidReportBuilder.mouseReport(activeButtonsMask, 0, 0)
                 HidDescriptor.REPORT_ID_CONSUMER -> HidReportBuilder.EMPTY_CONSUMER_REPORT
+                HidDescriptor.REPORT_ID_SYSTEM -> HidReportBuilder.EMPTY_SYSTEM_REPORT
                 else -> null
             }
             try {
@@ -645,6 +646,34 @@ class BluetoothHidTransport(
             Thread.sleep(24)
             dispatchReport(HidDescriptor.REPORT_ID_CONSUMER, HidReportBuilder.EMPTY_CONSUMER_REPORT)
         }
+    }
+
+    override fun sendSystemKey(mask: Int) {
+        reportExecutor.execute {
+            dispatchReport(HidDescriptor.REPORT_ID_SYSTEM, HidReportBuilder.systemReport(mask))
+            Thread.sleep(24)
+            dispatchReport(HidDescriptor.REPORT_ID_SYSTEM, HidReportBuilder.EMPTY_SYSTEM_REPORT)
+        }
+    }
+
+    fun getDiagnostics(): Map<String, Any?> {
+        val adapter = bluetoothAdapter
+        val btSupported = adapter != null
+        val btEnabled = adapter?.isEnabled == true
+        val permsGranted = missingPermissions().isEmpty()
+        val proxyReady = hidDevice != null
+        val appRegistered = isAppRegistered
+        val pairedCount = _targets.value.size
+        val hostConnected = connectedHost != null && _state.value.isConnected
+        return mapOf(
+            "btSupported" to btSupported,
+            "btEnabled" to btEnabled,
+            "permissionsGranted" to permsGranted,
+            "proxyConnected" to proxyReady,
+            "hidRegistered" to appRegistered,
+            "pairedCount" to pairedCount,
+            "hostConnected" to hostConnected
+        )
     }
 
     override fun sendText(text: String) {

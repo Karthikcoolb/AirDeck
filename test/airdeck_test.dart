@@ -89,6 +89,9 @@ class FakeHidBridge implements HidBridge {
   Future<void> sendMediaKey(int usageId) async => calls.add('media:$usageId');
 
   @override
+  Future<void> sendSystemKey(int mask) async => calls.add('system:$mask');
+
+  @override
   Future<void> sendLiveChar(String ch, {int modifiers = 0}) async {
     liveChars.add(ch);
   }
@@ -198,11 +201,14 @@ void main() {
       await tester.pumpWidget(AirDeckRoot(controller: controller));
       await tester.pumpAndSettle();
 
-      // Trackpad screen visible by default
+      // Trackpad screen + Combo toggle
       expect(find.text('AirDeck'), findsOneWidget);
       expect(find.text('ThinkPad'), findsOneWidget);
       expect(find.text('LEFT'), findsOneWidget);
       expect(find.text('RIGHT'), findsOneWidget);
+      await tester.tap(find.text('Combo'));
+      await tester.pumpAndSettle();
+      expect(find.text('Quick type to PC…'), findsOneWidget);
 
       // Cycle OS pill: Win -> Mac -> TV
       expect(find.text('Win'), findsOneWidget);
@@ -228,17 +234,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(bridge.liveChars, ['h', 'i']);
 
-      // Media tab
+      // Media tab + System & Power card
       await tester.tap(find.text('Media'));
       await tester.pumpAndSettle();
       expect(find.text('MEDIA PLAYBACK'), findsOneWidget);
       expect(find.text('PRESENTATION'), findsOneWidget);
+      expect(find.text('PC SYSTEM & POWER'), findsOneWidget);
 
-      // Connect tab
+      // Connect tab + Setup Doctor
       await tester.tap(find.text('Connect'));
       await tester.pumpAndSettle();
       expect(find.text('PAIRED DEVICES'), findsOneWidget);
       expect(find.text('Make Discoverable'), findsOneWidget);
+      expect(find.text('SETUP DOCTOR'), findsOneWidget);
 
       // Open Settings & customize Theme + Accent
       await tester.tap(find.byIcon(Icons.settings_rounded));

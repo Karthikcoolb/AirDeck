@@ -61,5 +61,7 @@ class WifiHotspotTransport : InputTransport {
 
     override fun sendMediaKey(usageId: Int) = Unit
 
+    override fun sendSystemKey(mask: Int) = Unit
+
     override fun sendText(text: String) = Unit
 }

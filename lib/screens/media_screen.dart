@@ -246,9 +246,164 @@ class MediaScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 14),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: p.surface,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: p.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'PC SYSTEM & POWER',
+                  style: TextStyle(
+                    color: p.textMuted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.9,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _MediaTile(
+                        icon: Icons.screenshot_monitor_rounded,
+                        label: 'Screenshot',
+                        palette: p,
+                        onTap: () {
+                          _haptic();
+                          final os = controller.snapshot.settings.targetOs;
+                          if (os == TargetOs.macos) {
+                            controller.sendKeyPressShortcut(
+                              HidKeyCodes.modLGui | HidKeyCodes.modLShift,
+                              0x20, // Cmd+Shift+3
+                            );
+                          } else {
+                            controller.pressKey(HidKeyCodes.keyPrintScreen);
+                          }
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _MediaTile(
+                        icon: Icons.lock_rounded,
+                        label: 'Lock',
+                        palette: p,
+                        onTap: () {
+                          _haptic(strong: true);
+                          final os = controller.snapshot.settings.targetOs;
+                          if (os == TargetOs.macos) {
+                            controller.sendKeyPressShortcut(
+                              HidKeyCodes.modLCtrl | HidKeyCodes.modLGui,
+                              HidKeyCodes.keyQ,
+                            );
+                          } else {
+                            controller.sendKeyPressShortcut(
+                              HidKeyCodes.modLGui,
+                              HidKeyCodes.keyL,
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _MediaTile(
+                        icon: Icons.wb_sunny_rounded,
+                        label: 'Wake',
+                        palette: p,
+                        onTap: () {
+                          _haptic();
+                          controller.sendSystemKey(HidKeyCodes.systemWakeUp);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _MediaTile(
+                        icon: Icons.bedtime_rounded,
+                        label: 'Sleep PC',
+                        palette: p,
+                        onTap: () => _confirmSystemAction(
+                          context,
+                          palette: p,
+                          title: 'Put PC to Sleep?',
+                          actionLabel: 'Sleep',
+                          onConfirm: () => controller.sendSystemKey(HidKeyCodes.systemSleep),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _MediaTile(
+                        icon: Icons.power_settings_new_rounded,
+                        label: 'Power Off',
+                        palette: p,
+                        onTap: () => _confirmSystemAction(
+                          context,
+                          palette: p,
+                          title: 'Send Power Down?',
+                          actionLabel: 'Power Down',
+                          onConfirm: () => controller.sendSystemKey(HidKeyCodes.systemPowerDown),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  Future<void> _confirmSystemAction(
+    BuildContext context, {
+    required AirDeckPalette palette,
+    required String title,
+    required String actionLabel,
+    required VoidCallback onConfirm,
+  }) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: palette.surface,
+        title: Text(title, style: TextStyle(color: palette.textPrimary)),
+        content: Text(
+          'This sends a standard HID System Control signal to your connected PC.',
+          style: TextStyle(color: palette.textSecondary, fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text('Cancel', style: TextStyle(color: palette.textSecondary)),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: palette.primary,
+              foregroundColor: palette.onPrimary,
+            ),
+            child: Text(actionLabel),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      _haptic(strong: true);
+      onConfirm();
+    }
   }
 }
 
